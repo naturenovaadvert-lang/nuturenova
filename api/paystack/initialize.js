@@ -79,7 +79,11 @@ export default async function handler(request, response) {
   for (const item of requestedItems) {
     const productId = cleanText(item?.productId, 80);
     const quantity = Number(item?.quantity);
-    if (!PRODUCT_PRICES[productId] || !Number.isInteger(quantity) || quantity < 1 || quantity > 99) {
+    const pricing = PRODUCT_PRICES[productId];
+    if (!pricing || pricing.inStock === false) {
+      return sendJson(response, 400, { error: "Your cart contains an out-of-stock product." });
+    }
+    if (!Number.isInteger(quantity) || quantity < 1 || quantity > 99) {
       return sendJson(response, 400, { error: "Your cart contains an invalid product or quantity." });
     }
     quantities.set(productId, (quantities.get(productId) ?? 0) + quantity);

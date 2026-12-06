@@ -71,6 +71,15 @@ const products = [
 
 const heroProducts = [
   {
+    id: "top-energy",
+    image: "top_energy.png",
+    title: "TOP ENERGY",
+    name: "TOP ENERGY",
+    description:
+      "Top Energy creatine monohydrate dietary supplement in a 500 g container with 100 servings. The label highlights muscle mass, athletic performance, and recovery.",
+    bg: "#321b41",
+  },
+  {
     id: "tota-war-pre-workout",
     image: "https://res.cloudinary.com/msz67c6u/image/upload/v1793553973/file_00000000b85c81f48648c471eda8ada3.png",
     title: "TOTA WAR",
@@ -112,7 +121,7 @@ const heroProducts = [
     title: "mass",
     name: "SERIOUS MASS",
     description:
-      "Chocolate protein powder drink mix with 50g protein and 1,260 calories per serving. Regularly tested for banned substances. 5lb tub.",
+      "Chocolate protein powder drink mix with 50g protein and 1,260 calories per serving. Regularly tested for banned substances. 5lb tub with 73 servings.",
     bg: "#173453",
   },
   {

@@ -16,6 +16,7 @@ const ProductPage = ({ product }) => {
   const [quantity, setQuantity] = useState(1);
   const imageSrc = getProductImageUrl(product.image);
   const pricing = PRODUCT_PRICES[product.id];
+  const isInStock = pricing?.inStock !== false;
   const savings = pricing ? pricing.originalPrice - pricing.price : 0;
   const hasDiscount = savings > 0;
   const discountPercent = hasDiscount
@@ -27,6 +28,8 @@ const ProductPage = ({ product }) => {
   }, [product.id]);
 
   const handleBuyNow = () => {
+    if (!isInStock) return;
+
     let cart = [];
 
     try {
@@ -127,6 +130,11 @@ const ProductPage = ({ product }) => {
             <p className="product-description mt-3 max-w-md text-center font-sans text-xl font-bold leading-relaxed text-dark-brown md:mt-1 md:text-2xl">
               {product.description}
             </p>
+            {!isInStock && (
+              <p className="mt-3 font-sans text-lg font-bold uppercase text-red-700" role="status">
+                Out of stock
+              </p>
+            )}
             {pricing && (
               <div className="product-pricing" aria-label={`${product.name} pricing`}>
                 {hasDiscount && (
@@ -162,7 +170,7 @@ const ProductPage = ({ product }) => {
             <button
               type="button"
               aria-label="Decrease quantity"
-              disabled={quantity <= 1}
+              disabled={!isInStock || quantity <= 1}
               onClick={() => setQuantity((current) => Math.max(1, current - 1))}
             >
               −
@@ -171,7 +179,7 @@ const ProductPage = ({ product }) => {
             <button
               type="button"
               aria-label="Increase quantity"
-              disabled={quantity >= 99}
+              disabled={!isInStock || quantity >= 99}
               onClick={() => setQuantity((current) => Math.min(99, current + 1))}
             >
               +
@@ -180,9 +188,10 @@ const ProductPage = ({ product }) => {
           <button
             type="button"
             className="product-purchase-button"
+            disabled={!isInStock}
             onClick={handleBuyNow}
           >
-            BUY NOW
+            {isInStock ? "BUY NOW" : "OUT OF STOCK"}
           </button>
         </div>
       </div>

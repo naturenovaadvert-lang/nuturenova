@@ -397,7 +397,8 @@ const CheckoutPage = ({ onContinue }) => {
           quantity: item.quantity,
           price,
           originalPrice: pricing?.originalPrice ?? price,
-          unavailable: !product || !pricing,
+          outOfStock: pricing?.inStock === false,
+          unavailable: !product || !pricing || pricing?.inStock === false,
           total: price * item.quantity,
         };
       }),
@@ -715,6 +716,11 @@ const CheckoutPage = ({ onContinue }) => {
             </label>
 
             <div className="flex flex-col items-start gap-3 md:flex-row md:items-center md:justify-end">
+              {hasUnavailableItems && (
+                <p className="checkout-status" role="alert">
+                  Remove out-of-stock or unavailable items to continue.
+                </p>
+              )}
               <button
                 type="submit"
                 className="checkout-submit"
@@ -785,6 +791,9 @@ const CheckoutPage = ({ onContinue }) => {
                       </div>
                       <div className="min-w-0 flex-1">
                         <p className="checkout-line-name">{line.name}</p>
+                        {line.outOfStock && (
+                          <p className="checkout-status" role="status">Out of stock</p>
+                        )}
                         <p className="checkout-line-price">
                           {line.originalPrice > line.price && (
                             <del>{formatMoney(line.originalPrice)}</del>

@@ -4,6 +4,7 @@ import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useMediaQuery } from "react-responsive";
 import { getProductImageUrl, heroProducts } from "../constants";
+import { PRODUCT_PRICES } from "../constants/product-pricing";
 import "./HeroSection.css";
 
 gsap.registerPlugin(useGSAP, ScrollTrigger);
@@ -76,6 +77,8 @@ const getItemStyle = (i, activeIndex, isMobile) => {
 const HeroSection = () => {
   const isMobile = useMediaQuery({ query: "(max-width: 639px)" });
   const [activeIndex, setActiveIndex] = useState(0);
+  const activeProduct = IMAGES[activeIndex];
+  const activeProductInStock = PRODUCT_PRICES[activeProduct.id]?.inStock !== false;
   const isAnimating = useRef(false);
   const heroRef = useRef(null);
   const swipeStartRef = useRef(null);
@@ -245,15 +248,18 @@ const HeroSection = () => {
       <button
         type="button"
         className="toon-discover"
+        disabled={!activeProductInStock}
         onClick={() => {
-          window.location.hash = `nutrition/${IMAGES[activeIndex].id}`;
+          window.location.hash = `nutrition/${activeProduct.id}`;
         }}
       >
-        BUY NOW
-        <svg viewBox="0 0 24 24">
-          <line x1="5" y1="12" x2="19" y2="12" />
-          <polyline points="12 5 19 12 12 19" />
-        </svg>
+        {!activeProductInStock ? "OUT OF STOCK" : "BUY NOW"}
+        {activeProductInStock && (
+          <svg viewBox="0 0 24 24">
+            <line x1="5" y1="12" x2="19" y2="12" />
+            <polyline points="12 5 19 12 12 19" />
+          </svg>
+        )}
       </button>
     </div>
     </section>
