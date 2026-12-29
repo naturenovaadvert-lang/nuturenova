@@ -16,7 +16,7 @@ gsap.registerPlugin(useGSAP, SplitText);
 /* ---- Config: adjust to your store -------------------------------- */
 const CART_KEY = "wisemax-cart"; // same key ProductPage writes to
 const INFO_KEY = "wisemax-checkout-info"; // "save this information" storage
-const WHATSAPP_RECEIPT_NUMBER = "2347037270598";
+const WHATSAPP_RECEIPT_NUMBER = "2347055067489";
 const COUNTRIES = [
   "Nigeria",
   "Ghana",
@@ -42,6 +42,23 @@ const buildWhatsappText = (receipt) => {
     ? ` I will pick up at GIG Logistics ${station.name}, ${station.state} (${station.address}).`
     : "";
   return `Hello NurtureNova, I have paid successfully. My receipt is attached. Reference: ${receipt.reference}.${pickupLine} Please confirm my order.`;
+};
+
+const buildPickupOrderText = (order, office) => {
+  const itemLines = order.items
+    .map((item) => `• ${item.name} x ${item.quantity}`)
+    .join("\n");
+  return [
+    "Hello NurtureNova, I would like to place an order for GIG office pickup.",
+    `Name: ${order.customer.name}`,
+    `Phone: ${order.customer.phone}`,
+    `Email: ${order.customer.email}`,
+    `Pickup office: ${office.name}, ${office.state} (${office.address})`,
+    "Items:",
+    itemLines,
+    `Order total: ${formatMoney(order.total)}`,
+    "I will pay when I collect the order. Please confirm availability and the GIG delivery fee.",
+  ].join("\n");
 };
 
 const createReceiptPdf = (receipt, PdfConstructor) => {
@@ -307,6 +324,7 @@ const CheckoutPage = ({ onContinue }) => {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [paymentReference, setPaymentReference] = useState("");
   const [verifiedReceipt, setVerifiedReceipt] = useState(null);
+  const [pickupOrderUrl, setPickupOrderUrl] = useState("");
   const [receiptError, setReceiptError] = useState("");
   const [deliveryMethod, setDeliveryMethod] = useState(DELIVERY_HOME);
   const [pickupState, setPickupState] = useState("");
@@ -434,6 +452,7 @@ const CheckoutPage = ({ onContinue }) => {
     setForm((current) => ({ ...current, [name]: value }));
     if (errors[name]) setErrors((current) => ({ ...current, [name]: undefined }));
     if (status) setStatus("");
+    setPickupOrderUrl("");
   };
 
   const handleSubmit = async (e) => {
@@ -466,6 +485,16 @@ const CheckoutPage = ({ onContinue }) => {
       total,
       currency: STORE_CURRENCY,
     };
+
+    if (isPickup) {
+      const url = `https://wa.me/${WHATSAPP_RECEIPT_NUMBER}?text=${encodeURIComponent(
+        buildPickupOrderText(order, selectedOffice)
+      )}`;
+      setPickupOrderUrl(url);
+      setStatus("Your order details are ready. Send the WhatsApp message to place your order; payment is due when you collect it.");
+      window.open(url, "_blank", "noopener,noreferrer");
+      return;
+    }
 
     if (onContinue) {
       setIsSubmitting(true);
@@ -572,6 +601,7 @@ const CheckoutPage = ({ onContinue }) => {
                       setDeliveryMethod(option.id);
                       setErrors({});
                       setStatus("");
+                      setPickupOrderUrl("");
                     }}
                   />
                   <span className="checkout-delivery-title">{option.label}</span>
@@ -591,6 +621,7 @@ const CheckoutPage = ({ onContinue }) => {
                     onChange={(e) => {
                       setPickupState(e.target.value);
                       setStationId("");
+                      setPickupOrderUrl("");
                       setErrors((current) => ({ ...current, station: undefined }));
                     }}
                   >
@@ -609,6 +640,7 @@ const CheckoutPage = ({ onContinue }) => {
                     disabled={!pickupState}
                     onChange={(e) => {
                       setStationId(e.target.value);
+                      setPickupOrderUrl("");
                       setErrors((current) => ({ ...current, station: undefined }));
                     }}
                     error={errors.station}
@@ -627,8 +659,8 @@ const CheckoutPage = ({ onContinue }) => {
                   {selectedOffice
                     ? `${selectedOffice.address}. `
                     : ""}
-                  You pay for your order here. GIG&apos;s delivery fee is paid at the office when you
-                  collect. After paying, send your receipt on WhatsApp and we&apos;ll confirm your order.
+                  Place your order through WhatsApp and pay when you collect it. GIG&apos;s delivery
+                  fee is also paid at the office.
                 </p>
               </>
             )}
@@ -726,7 +758,7 @@ const CheckoutPage = ({ onContinue }) => {
                 className="checkout-submit"
                 disabled={!lines.length || hasUnavailableItems || isSubmitting}
               >
-                {isSubmitting ? "Processing…" : "Pay with Paystack"}
+                {isSubmitting ? "Processing…" : isPickup ? "Place pickup order" : "Pay with Paystack"}
               </button>
             </div>
 
@@ -735,6 +767,16 @@ const CheckoutPage = ({ onContinue }) => {
                 {status}
                 {paymentReference && <span> Reference: {paymentReference}</span>}
               </p>
+            )}
+            {pickupOrderUrl && (
+              <a
+                className="checkout-submit mt-3 inline-flex"
+                href={pickupOrderUrl}
+                target="_blank"
+                rel="noreferrer"
+              >
+                Open WhatsApp to send order
+              </a>
             )}
             {verifiedReceipt && (
               <div className="mt-4 flex flex-wrap gap-3">
