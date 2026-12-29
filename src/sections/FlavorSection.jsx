@@ -51,7 +51,7 @@ const FlavorSection = () => {
       </div>
 
       <div className="h-full flex lg:flex-row flex-col items-center relative z-10">
-        <div className="lg:w-[57%] flex-none h-72 md:h-80 lg:h-full md:mt-20 xl:mt-0">
+        <div className="lg:w-[57%] flex-none lg:self-start pt-6 lg:pt-2 md:mt-20 lg:mt-0">
           <FlavorTitle />
         </div>
         <div className="h-full w-full min-w-0 lg:w-auto">

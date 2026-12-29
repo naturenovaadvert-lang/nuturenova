@@ -83,6 +83,7 @@ const HeroSection = () => {
   const heroRef = useRef(null);
   const swipeStartRef = useRef(null);
   const [paused, setPaused] = useState(false);
+  const [hasScrolled, setHasScrolled] = useState(false);
 
   // Hold the hero in place while the message section scrolls over it.
   useGSAP(
@@ -98,6 +99,21 @@ const HeroSection = () => {
     },
     { scope: heroRef }
   );
+
+  // The scroll cue is only needed until the visitor starts scrolling.
+  useEffect(() => {
+    const onScroll = () => setHasScrolled(window.scrollY > 40);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+
+  const scrollPastHero = () => {
+    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    document.getElementById("hero")?.nextElementSibling?.scrollIntoView({
+      behavior: reduceMotion ? "instant" : "smooth",
+    });
+  };
 
   // Preload all figurines
   useEffect(() => {
@@ -260,6 +276,17 @@ const HeroSection = () => {
             <polyline points="12 5 19 12 12 19" />
           </svg>
         )}
+      </button>
+
+      <button
+        type="button"
+        className={`toon-scroll-cue${hasScrolled ? " is-hidden" : ""}`}
+        aria-label="Scroll to flavors"
+        onClick={scrollPastHero}
+      >
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <polyline points="6 9 12 15 18 9" />
+        </svg>
       </button>
     </div>
     </section>

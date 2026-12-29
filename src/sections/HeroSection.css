@@ -3,7 +3,9 @@
 .toon-hero {
   position: relative;
   width: 100%;
-  height: 100dvh;
+  /* 80% of the screen so the next section peeks through. Very short screens
+     (landscape phones) keep up to 30rem so the content isn't squashed. */
+  height: max(80dvh, min(100dvh, 30rem));
   overflow: hidden;
   font-family: "Inter", sans-serif;
   transition: background-color 650ms cubic-bezier(0.4, 0, 0.2, 1);
@@ -145,6 +147,8 @@
   z-index: 55;
   pointer-events: none;
   background:
+    /* fade to black so the hero blends into the section below */
+    linear-gradient(to top, #000 0%, rgba(0, 0, 0, 0.75) 9%, transparent 30%),
     radial-gradient(
       ellipse 55% 60% at 0% 100%,
       rgba(0, 0, 0, 0.78) 0%,
@@ -200,8 +204,8 @@
   margin: 0 0 1.1rem;
   text-shadow: 0 1px 10px rgba(0, 0, 0, 0.6);
   display: -webkit-box;
-  -webkit-line-clamp: 4;
-  line-clamp: 4;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
   -webkit-box-orient: vertical;
   overflow: hidden;
 }
@@ -284,6 +288,50 @@
   stroke-linejoin: round;
 }
 
+/* "There's more below" cue, centred in the free strip under the text and BUY NOW */
+.toon-scroll-cue {
+  position: absolute;
+  bottom: calc(0.25rem + env(safe-area-inset-bottom));
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 60;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 0.5rem 1rem;
+  border: 0;
+  background: transparent;
+  color: white;
+  cursor: pointer;
+  transition: opacity 300ms, visibility 300ms;
+}
+
+.toon-scroll-cue.is-hidden {
+  opacity: 0;
+  visibility: hidden;
+}
+
+.toon-scroll-cue svg {
+  width: 2rem;
+  height: 2rem;
+  stroke: white;
+  stroke-width: 2.25;
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  animation: toonCueBounce 1.6s ease-in-out infinite;
+}
+
+@keyframes toonCueBounce {
+  0%,
+  100% {
+    transform: translateY(-2px);
+  }
+  50% {
+    transform: translateY(3px);
+  }
+}
+
 @media (min-width: 640px) {
   .toon-brand {
     left: 2rem;
@@ -350,7 +398,8 @@
     transition-duration: 1ms;
   }
 
-  .toon-product-info {
+  .toon-product-info,
+  .toon-scroll-cue svg {
     animation: none;
   }
 }

@@ -11,34 +11,28 @@ const FlavorTitle = () => {
       type: "chars",
     });
 
-    gsap.from(firstTextSplit.chars, {
-      yPercent: 200,
-      stagger: 0.02,
-      ease: "power1.inOut",
-      scrollTrigger: {
-        trigger: ".flavor-section",
-        start: "top 30%",
-      },
-    });
-
-    gsap.to(".flavor-text-scroll", {
-      duration: 1,
-      clipPath: "polygon(0% 0%, 100% 0%, 100% 100%, 0% 100%)",
-      scrollTrigger: {
-        trigger: ".flavor-section",
-        start: "top 10%",
-      },
-    });
-
-    gsap.from(secondTextSplit.chars, {
-      yPercent: 200,
-      stagger: 0.02,
-      ease: "power1.inOut",
-      scrollTrigger: {
-        trigger: ".flavor-section",
-        start: "top 1%",
-      },
-    });
+    // Plays as soon as the page loads (no scrolling needed), so the heading
+    // is already there in the peek below the hero.
+    gsap
+      .timeline({ delay: 0.3 })
+      .from(firstTextSplit.chars, {
+        yPercent: 200,
+        stagger: 0.02,
+        ease: "power1.inOut",
+      })
+      .to(
+        ".flavor-text-scroll",
+        {
+          duration: 1,
+          clipPath: "polygon(0% 0%, 100% 0%, 100% 100%, 0% 100%)",
+        },
+        "-=0.3"
+      )
+      .from(
+        secondTextSplit.chars,
+        { yPercent: 200, stagger: 0.02, ease: "power1.inOut" },
+        "-=0.5"
+      );
   });
 
   return (
