@@ -20,7 +20,7 @@ const FooterSection = () => {
         </div>
 
         <div className="copyright-box">
-          <p>Copyright © 2026 NurtureNova - All Rights Reserved</p>
+          <p>Copyright © 2026 MuscleNutrax - All Rights Reserved</p>
           <div className="flex items-center gap-7">
             <a href="https://x.com/vicopsx" target="_blank" rel="noreferrer">
               Developer

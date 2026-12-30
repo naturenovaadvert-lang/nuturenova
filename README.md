@@ -1,6 +1,6 @@
-# NurtureNova Storefront
+# MuscleNutrax Storefront
 
-Responsive React storefront for browsing NurtureNova protein products, built with Vite, Tailwind CSS, and GSAP.
+Responsive React storefront for browsing MuscleNutrax protein products, built with Vite, Tailwind CSS, and GSAP.
 
 ## Live Demo
 
